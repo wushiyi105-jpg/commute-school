@@ -7,7 +7,6 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
-
 from xuequ.domain.engine import CaseValidationError, build_draft, canonical_digest
 from xuequ.iface.cli import app
 from xuequ.iface.web import app as web_app
