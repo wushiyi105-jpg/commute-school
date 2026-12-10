@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "xuequ"
+name = "commute_school"
 version = "0.1.0"
 description = "通勤学区：GIS 规则+模型解释"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-xuequ = "xuequ.iface.cli:app"
+commute_school = "commute_school.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["xuequ"]
+packages = ["commute_school"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["xuequ"]
+known-first-party = ["commute_school"]

@@ -1,4 +1,4 @@
-"""Typer command line for xuequ."""
+"""Typer command line for commute_school."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from xuequ import __version__
-from xuequ.domain.engine import CaseValidationError, build_draft, load_case
+from commute_school import __version__
+from commute_school.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="通勤学区：GIS 规则+模型解释")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "xuequ-case.json"
-    console.print(f"package=xuequ version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "commute-school-case.json"
+    console.print(f"package=commute_school version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

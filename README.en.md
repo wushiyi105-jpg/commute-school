@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m xuequ intake --input examples/xuequ-case.json --out draft.json
-uvicorn xuequ.iface.web:app --reload
+python -m commute_school intake --input examples/commute-school-case.json --out draft.json
+uvicorn commute_school.iface.web:app --reload
 ```
 
 ## Author

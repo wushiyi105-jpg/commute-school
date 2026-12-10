@@ -24,22 +24,22 @@ GIS 规则+模型解释。本仓从「房产/建筑」场景的独立任务出�
 python -m venv .venv
 . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-python -m xuequ intake --input examples/xuequ-case.json --out draft.json
-uvicorn xuequ.iface.web:app --reload
+python -m commute_school intake --input examples/commute-school-case.json --out draft.json
+uvicorn commute_school.iface.web:app --reload
 ```
 
 - CLI 独立读取 JSON 输入，写出 `model_pending` 草稿，并对缺失字段返回退出码 2。
 - Web 提供 `GET /`、`POST /intake` 与 `GET /healthz`，返回同一领域草稿结构。
-- `python -m xuequ doctor` 检查包版本和样例可读性。
+- `python -m commute_school doctor` 检查包版本和样例可读性。
 
 ## 输入样例
 
-`examples/xuequ-case.json` 为合成契约样例，结构包含 `case_id`、`title`、`context`、`facts`、`sources`。请勿把它当作真实业务记录。
+`examples/commute-school-case.json` 为合成契约样例，结构包含 `case_id`、`title`、`context`、`facts`、`sources`。请勿把它当作真实业务记录。
 
 ## 目录
 
 ```text
-xuequ/
+commute_school/
   domain/       输入校验与草稿壳
   iface/        Typer CLI / FastAPI Web
   templates/    Web 首页

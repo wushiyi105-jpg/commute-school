@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-28-xuequ-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-28-commute-school-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m xuequ intake --input examples/xuequ-case.json`
-- Web：`uvicorn xuequ.iface.web:app`
+- CLI：`python -m commute_school intake --input examples/commute-school-case.json`
+- Web：`uvicorn commute_school.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 
