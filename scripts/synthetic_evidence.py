@@ -1,0 +1,79 @@
+"""Run the sample case against a local stub model and print evidence facts."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from commute_school.domain.engine import run_report  # noqa: E402
+from commute_school.domain.facts import build_facts  # noqa: E402
+from commute_school.domain.model import ModelConfig  # noqa: E402
+from commute_school.domain.store import CardStore  # noqa: E402
+from tests.fixture_model import envelope, valid_output  # noqa: E402
+
+
+def main() -> int:
+    case = json.loads((ROOT / "examples" / "commute-school-case.json").read_text("utf-8"))
+    facts = build_facts(case)
+    body = envelope(valid_output(facts)).encode("utf-8")
+    seen: list[dict[str, object]] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:  # noqa: N802
+            length = int(self.headers.get("Content-Length", "0"))
+            seen.append(json.loads(self.rfile.read(length).decode("utf-8")))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: object) -> None:
+            return None
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    config = ModelConfig(
+        base_url=f"http://127.0.0.1:{server.server_port}/v1",
+        api_key="synthetic-key",
+        model="synthetic-model",
+        timeout=10,
+    )
+    workdir = Path(tempfile.mkdtemp(prefix="commute-school-evidence-"))
+    evidence = workdir / "synthetic-http-evidence.json"
+    os.environ["COMMUTE_SCHOOL_SYNTHETIC_EVIDENCE"] = str(evidence)
+    try:
+        record, gate = run_report(case, config=config, store=CardStore(workdir / "cards.db"))
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    payload = json.loads(evidence.read_text("utf-8"))
+    print(f"report_id={record['report_id']}")
+    print(f"gate={gate['passed']} checks={gate['checks_count']} failed={gate['failed']}")
+    print(f"http_requests={len(seen)}")
+    print(f"item_ids={payload['item_ids']}")
+    print(f"primary={payload['primary_school_id']} score={payload['primary_score']}")
+    print(f"shortlist={[(e['rank'], e['school_id'], e['score']) for e in payload['shortlist']]}")
+    print(f"level={payload['level']} verdict={payload['verdict']}")
+    print(f"summary_length={payload['summary_length']} findings={payload['findings']}")
+    print(f"composition={payload['composition']}")
+    print(f"sheet_bytes={payload['sheet_bytes']} evidence_bytes={len(evidence.read_bytes())}")
+    print(f"input_sha256={payload['digests']['input_sha256']}")
+    print(f"final_sha256={payload['digests']['final_sha256']}")
+    if not gate["passed"]:
+        print("\n".join(gate["messages"]))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

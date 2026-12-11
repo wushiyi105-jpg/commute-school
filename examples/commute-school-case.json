@@ -1,35 +1,73 @@
 {
   "case_id": "commute-school-synthetic-001",
-  "title": "通勤学区",
-  "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
+  "title": "通勤学区对照卡",
+  "context": "合成样例：某家庭 2027 年小学入学，比较三所学校的划片、学位预警、落户年限与通勤时间；学校名称、划片与预警信息均为虚构，仅用于演示与测试。",
   "facts": {
     "synthetic": true,
-    "scenario": "合成样例：通勤学区；仅用于建仓与契约测试，不代表真实业务记录",
-    "property": {
-      "id": "SYN-PROP-001",
-      "area_sqm": 89
+    "as_of": "2026-12-11",
+    "household": {
+      "household_id": "SYN-CS-001",
+      "address": "成都某小区 3 栋 2 单元 1802（合成）",
+      "district": "武侯区",
+      "child_grade": "小学一年级",
+      "enroll_year": 2027,
+      "residence_years": 2.5,
+      "tolerance_minutes": 25,
+      "departure_time": "07:30",
+      "allowed_modes": ["walk", "bus", "drive"]
     },
-    "quote_lines": [
+    "schools": [
       {
-        "item": "合成报价项",
-        "amount": 12000,
-        "currency": "CNY"
+        "school_id": "SYN-SCH-01",
+        "name": "实验小学（合成）",
+        "catchment": "in",
+        "catchment_note": "2026 年划片公告列为本小区对口",
+        "alert_level": "red",
+        "required_years": 3,
+        "start_time": "08:00",
+        "routes": [
+          {"route_id": "R-01", "mode": "walk", "distance_km": 1.6, "overhead_minutes": 0},
+          {"route_id": "R-02", "mode": "bike", "distance_km": 1.7, "overhead_minutes": 2}
+        ]
+      },
+      {
+        "school_id": "SYN-SCH-02",
+        "name": "第二小学（合成）",
+        "catchment": "shared",
+        "catchment_note": "与相邻片区共享学位，按顺位录取",
+        "alert_level": "yellow",
+        "required_years": 2,
+        "start_time": "08:00",
+        "routes": [
+          {
+            "route_id": "R-03",
+            "mode": "bus",
+            "distance_km": 6.0,
+            "transfers": 1,
+            "overhead_minutes": 6
+          }
+        ]
+      },
+      {
+        "school_id": "SYN-SCH-03",
+        "name": "外国语小学（合成）",
+        "catchment": "out",
+        "catchment_note": "非划片学校，需按择校或民办招生报名",
+        "alert_level": "green",
+        "required_years": 1,
+        "start_time": "08:00",
+        "routes": [
+          {"route_id": "R-04", "mode": "drive", "distance_km": 7.2, "overhead_minutes": 3}
+        ]
       }
-    ],
-    "commute": {
-      "destination": "合成目的地",
-      "minutes": 42
-    },
-    "district_note": "合成划片信息，正式使用须核实时点与官方来源"
+    ]
   },
   "sources": [
     {
-      "name": "通勤学区合成样例",
-      "version": "2026-12-10",
+      "name": "通勤学区合成样例（路网距离与划片口径）",
+      "version": "2026-12-11",
       "note": "synthetic fixture"
     }
   ],
-  "user_preferences": [
-    "待阶段 B 由用户输入补充"
-  ]
+  "user_preferences": ["单程不超过 25 分钟", "一年级不安排骑行"]
 }

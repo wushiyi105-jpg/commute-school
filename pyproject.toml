@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "commute_school"
-version = "0.1.0"
+version = "0.2.0"
 description = "通勤学区：GIS 规则+模型解释"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Shiyi" }]
+authors = [{ name = "shiyi · 18384198104" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
@@ -38,5 +38,11 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+"commute_school/iface/cli.py" = ["B008"]
+
 [tool.ruff.lint.isort]
-known-first-party = ["commute_school"]
+known-first-party = ["commute_school", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
