@@ -48,7 +48,9 @@ def main() -> int:
         timeout=10,
     )
     workdir = Path(tempfile.mkdtemp(prefix="commute-school-evidence-"))
-    evidence = workdir / "synthetic-http-evidence.json"
+    requested = os.environ.get("COMMUTE_SCHOOL_SYNTHETIC_EVIDENCE", "").strip()
+    evidence = Path(requested) if requested else workdir / "synthetic-http-evidence.json"
+    evidence.parent.mkdir(parents=True, exist_ok=True)
     os.environ["COMMUTE_SCHOOL_SYNTHETIC_EVIDENCE"] = str(evidence)
     try:
         record, gate = run_report(case, config=config, store=CardStore(workdir / "cards.db"))
