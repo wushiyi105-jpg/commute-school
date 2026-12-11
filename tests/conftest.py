@@ -74,5 +74,5 @@ def model_env(monkeypatch: pytest.MonkeyPatch, model_state: ModelState) -> Model
     monkeypatch.setenv("COMMUTE_SCHOOL_MODEL_BASE_URL", model_state.base_url)
     monkeypatch.setenv("COMMUTE_SCHOOL_MODEL_API_KEY", "synthetic-key")
     monkeypatch.setenv("COMMUTE_SCHOOL_MODEL_NAME", "synthetic-model")
-    monkeypatch.setenv("COMMUTE_SCHOOL_MODEL_TIMEOUT", "2")
+    monkeypatch.setenv("COMMUTE_SCHOOL_MODEL_TIMEOUT", "1")
     return model_state

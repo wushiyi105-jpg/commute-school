@@ -157,7 +157,11 @@ def test_red_alert_alone_flags_enroll() -> None:
 
 INVALID = [
     ("no-schools", lambda c: c["facts"].pop("schools"), "schools"),
-    ("one-school", lambda c: c["facts"]["schools"].pop(), "at least two"),
+    (
+        "one-school",
+        lambda c: c["facts"].update({"schools": c["facts"]["schools"][:1]}),
+        "at least two",
+    ),
     (
         "bad-catchment",
         lambda c: c["facts"]["schools"][0].update({"catchment": "boundary"}),
