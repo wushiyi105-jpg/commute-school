@@ -142,6 +142,23 @@
         {% endfor %}
       </tbody>
     </table>
+    {% if row['marks'].get('agent_plan') %}
+    <h2>Agent 工具轨迹</h2>
+    <table>
+      <thead><tr><th>步</th><th>动作</th><th>工具</th><th>观察 SHA</th></tr></thead>
+      <tbody>
+        {% for step in row['marks']['agent_plan']['trace'] %}
+        <tr>
+          <td>{{ step['step'] }}</td>
+          <td>{{ step['action'] }}{% if not step['ok'] %}（失败）{% endif %}</td>
+          <td>{{ step.get('tool') or '-' }}</td>
+          <td><code>{{ (step.get('observation_sha256') or '-')[:16] }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="meta">计划 SHA <code>{{ row['plan_sha256'] }}</code>　成稿 SHA <code>{{ row['final_sha256'] }}</code></p>
+    {% endif %}
     <p class="meta">摘要 <code>{{ row['proof'] }}</code>　输入 <code>{{ row['input_sha256'] }}</code></p>
   </section>
 </main>
