@@ -7,10 +7,11 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from commute_school import __version__
-from commute_school.domain import engine, spec
+from commute_school.domain import agent, ai_settings, engine, spec
 from commute_school.domain.engine import (
     CaseValidationError,
     ConfirmedVersionError,
@@ -30,6 +31,11 @@ from commute_school.domain.store import CardStore
 
 app = FastAPI(title="通勤学区", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
+app.mount(
+    "/static",
+    StaticFiles(directory=str(Path(__file__).resolve().parents[1] / "static")),
+    name="static",
+)
 SAMPLE = Path(__file__).resolve().parents[2] / "examples" / "commute-school-case.json"
 
 
@@ -211,3 +217,146 @@ def sample() -> dict[str, Any]:
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok", "version": __version__}
+
+@app.get("/workbench", response_class=HTMLResponse)
+def workbench_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="workbench.html",
+        context={"title": "工作台", "summary": _store().summary()},
+    )
+
+
+@app.get("/intake", response_class=HTMLResponse)
+def intake_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request, name="intake.html", context={"title": "录入"}
+    )
+
+
+@app.get("/reports-page", response_class=HTMLResponse)
+def reports_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="reports.html",
+        context={"title": "报告", "summary": _store().summary(), "rows": _store().list()},
+    )
+
+
+@app.get("/agent", response_class=HTMLResponse)
+def agent_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request, name="agent.html", context={"title": "Agent 执行"}
+    )
+
+
+@app.post("/agent/reports")
+def agent_reports(case: dict[str, Any]) -> dict[str, Any]:
+    try:
+        record = agent.run_agent_report(case, store=_store())
+    except (CaseValidationError, FactsError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ModelConfigError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except GateFailure as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "gate failed",
+                "failed": exc.gate["failed"],
+                "report_id": exc.record["report_id"],
+            },
+        ) from exc
+    except (ModelTimeout, ModelHTTPError, ModelOutputError) as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    summary = record["agent_plan"]["summary"]
+    return {
+        "report_id": record["report_id"],
+        "status": record["status"],
+        "steps": summary["step_count"],
+        "tools": summary["tools"],
+        "tool_calls": summary["tool_calls"],
+        "plan_sha256": record["plan_sha256"],
+        "final_sha256": record["final_sha256"],
+        "page": f"/reports/{record['report_id']}/page",
+    }
+
+
+@app.post("/agent/run")
+def agent_run(case: dict[str, Any]) -> dict[str, Any]:
+    response = agent_reports(case)
+    return {
+        "report_id": response["report_id"],
+        "status": response["status"],
+        "plan": {"steps": response["steps"], "tools": response["tools"]},
+        "plan_sha256": response["plan_sha256"],
+        "final_sha256": response["final_sha256"],
+    }
+
+
+@app.post("/agent/{report_id}/confirm")
+def agent_confirm(report_id: str) -> dict[str, Any]:
+    try:
+        record = agent.confirm_agent(report_id, store=_store())
+    except ReportNotFound as exc:
+        raise HTTPException(status_code=404, detail=f"unknown report: {report_id}") from exc
+    except TamperError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {
+        "report_id": record["report_id"],
+        "status": record["status"],
+        "plan_sha256": record.get("plan_sha256", ""),
+    }
+
+
+@app.get("/settings", response_class=HTMLResponse)
+def settings_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="settings.html",
+        context={"title": "设置", "settings": ai_settings.settings_view()},
+    )
+
+
+@app.get("/settings/api")
+def settings_api() -> dict[str, Any]:
+    return ai_settings.settings_view()
+
+
+@app.post("/settings/api")
+def settings_save(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        result = ai_settings.save_settings(
+            str(payload.get("base_url", "")),
+            str(payload.get("model", "")),
+            payload.get("api_key"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return result
+
+
+@app.post("/settings/test")
+def settings_test() -> dict[str, Any]:
+    try:
+        return ai_settings.probe_saved()
+    except ModelConfigError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.delete("/settings/key")
+def settings_clear_key() -> dict[str, Any]:
+    return ai_settings.clear_key()
+
+
+@app.get("/about", response_class=HTMLResponse)
+def about_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="about.html",
+        context={
+            "title": "边界与可靠性",
+            "difference": spec.DIFFERENCE,
+            "gate_checks": spec.GATE_CHECKS,
+        },
+    )

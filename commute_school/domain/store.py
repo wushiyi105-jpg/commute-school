@@ -30,6 +30,12 @@ CREATE TABLE IF NOT EXISTS cards (
 """
 
 
+def db_path() -> Path:
+    """Resolve the SQLite path from the environment or the build directory."""
+    raw = os.environ.get("COMMUTE_SCHOOL_DB") or "build/commute-school.sqlite3"
+    return Path(raw)
+
+
 def _now() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 

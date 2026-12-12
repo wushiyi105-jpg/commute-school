@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>工作台</h1>
+<p>先读样例与事实层，再让运行时模型调用只读工具，最后按确定性门禁生成对照卡。</p>
+<div class="grid">
+  <div class="card"><div class="kpi">{{ summary.cards }}</div><p>对照卡总数</p></div>
+  <div class="card"><div class="kpi">{{ summary.blocking }}</div><p>阻断疑点</p></div>
+  <div class="card"><div class="kpi">{{ summary.avg_items }}</div><p>平均条目</p></div>
+</div>
+<div class="card">
+  <a href="/intake">录入家庭与学校</a> · <a href="/agent">运行 Agent</a> · <a href="/reports-page">查看报告</a>
+</div>
+{% endblock %}

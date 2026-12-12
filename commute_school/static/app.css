@@ -1,0 +1,20 @@
+:root{--ink:#14212b;--muted:#5c6b78;--line:#dbe3ea;--accent:#0f766e;--bg:#f5f8fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--ink);text-decoration:none;font-size:18px}
+nav{display:flex;gap:14px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--accent)}
+.page{max-width:1080px;margin:0 auto;padding:28px 20px}
+h1{font-size:26px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.7}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.kpi{font-size:28px;font-weight:700;color:var(--accent)}
+label{display:block;margin:10px 0 4px;font-size:13px;color:var(--muted)}
+input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+button{padding:9px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:13px}
+.foot{text-align:center;color:var(--muted);padding:24px;font-size:12px}
+@media(max-width:640px){.topbar{flex-direction:column;align-items:flex-start}.page{padding:18px 12px}}
