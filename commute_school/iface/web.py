@@ -27,6 +27,7 @@ from commute_school.domain.model import (
     ModelOutputError,
     ModelTimeout,
 )
+from commute_school.domain.plan import PlanError
 from commute_school.domain.store import CardStore
 
 app = FastAPI(title="通勤学区", version=__version__)
@@ -255,6 +256,8 @@ def agent_reports(case: dict[str, Any]) -> dict[str, Any]:
     try:
         record = agent.run_agent_report(case, store=_store())
     except (CaseValidationError, FactsError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except PlanError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ModelConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
