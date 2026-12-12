@@ -43,6 +43,12 @@ jobs:
           COMMUTE_SCHOOL_SYNTHETIC_EVIDENCE=build/synthetic-http-evidence.json \
             python scripts/synthetic_evidence.py
 
+      - name: Agent evidence
+        run: |
+          mkdir -p build
+          COMMUTE_SCHOOL_AGENT_EVIDENCE=build/agent-evidence.json \
+            python scripts/agent_evidence.py
+
       - name: Verify facts
         run: |
           python - <<'PY'
@@ -205,6 +211,14 @@ jobs:
         with:
           name: synthetic-evidence-${{ matrix.python-version }}
           path: build/synthetic-http-evidence.json
+          if-no-files-found: warn
+
+      - name: Upload agent evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-evidence-${{ matrix.python-version }}
+          path: build/agent-evidence.json
           if-no-files-found: warn
 
       - name: Write summary
