@@ -60,4 +60,4 @@ two highest scores are not reportable, so the primary must fall back to the only
 
 ## Author
 
-shiyi · GitHub @wushiyi105-jpg · 18384198104
+Anastasia Wells · GitHub @wushiyi105-jpg · VictoriaParrett@outlook.com

@@ -76,4 +76,4 @@ tests/           契约 + 事实 + 模型 + 门禁 + 流程 + agent
 
 ## 作者
 
-shiyi · GitHub @wushiyi105-jpg · 18384198104
+Anastasia Wells · GitHub @wushiyi105-jpg · VictoriaParrett@outlook.com
