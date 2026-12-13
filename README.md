@@ -4,7 +4,15 @@ GIS 规则 + 模型解释：按路网距离、通行方式、划片、学位预�
 
 ## 阶段
 
-阶段 B：程序负责可复算的硬事实（距离、耗时、四维评分、可报性、等级、待核实条目），运行时模型负责口径说明、核实动作、候选解释与评分解释，20 项门禁逐项校验后才允许确认保存。
+阶段 C 已完成：在阶段 B 的确定性评分与 20 项门禁之上，补齐运行时模型的只读取证与独立执行返回。
+
+1. **7 个只读工具**：`commute_overview`、`household_detail`、`school_detail`、`route_detail`、`item_detail`、`part_detail`、`source_lookup`；未知工具、未知对象与多余参数直接报错。
+2. **tool-or-final 执行**：`POST /agent/reports` 最多 5 步，终稿前至少调用两个不同工具；无配置、超时、非 2xx、非法 JSON 均显式失败。
+3. **七页 UI**：首页、工作台、录入、报告列表、报告详情、Agent、设置、边界；桌面与 390 宽移动端自适应。
+4. **BYOK**：Key 只存本机 SQLite，异或加密封存，接口只返回末四位；探活只发一次最小请求。
+5. **可靠性**：确认阶段逐工具重放观察内容与 SHA，再重跑 20 项门禁；摘要被改动即判篡改。
+
+阶段 B 的能力仍保留：程序负责可复算的硬事实（距离、耗时、四维评分、可报性、等级、待核实条目），运行时模型负责口径说明、核实动作、候选解释与评分解释，20 项门禁逐项校验后才允许确认保存。
 
 ## 核心模型任务
 
@@ -35,8 +43,11 @@ python -m commute_school run --input examples/commute-school-case.json
 uvicorn commute_school.iface.web:app --reload
 ```
 
-CLI 8 命令：`intake / run / show / export / revise / confirm / history / doctor`；退出码 2 输入无效、3 模型未配置、4 门禁未过或摘要校验失败、5 模型调用失败。
-Web 11 端点：`/`、`/intake`、`/reports`（POST/GET）、`/reports/{id}`、`/reports/{id}/page`、`/reports/{id}/sheet`、`/reports/{id}/edits`、`/reports/{id}/confirm`、`/sample`、`/healthz`。
+CLI 14 个入口：`intake / run / show / export / revise / confirm / history / doctor / agent-run / agent-confirm / settings`，其中 `settings` 含 `show / save / test / clear` 四个子命令；退出码 2 输入无效、3 模型未配置、4 门禁未过或摘要校验失败、5 模型调用失败。
+
+Web：`/`、`/workbench`、`/intake`、`/reports-page`、`/reports/{id}/page`、`/reports/{id}/sheet`、`/reports/{id}/edits`、`/reports/{id}/confirm`、`/agent`、`/agent/reports`、`/agent/{id}/confirm`、`/settings`、`/settings/api`、`/settings/test`、`/settings/key`、`/about`、`/sample`、`/reports`（POST/GET）、`/reports/{id}`、`/healthz`；共 25 个路由并挂载 `/static`。  
+BYOK 设置：`python -m commute_school settings save --base-url ... --model ... --api-key ...`。
+
 
 ## 输入样例
 
@@ -46,13 +57,14 @@ Web 11 端点：`/`、`/intake`、`/reports`（POST/GET）、`/reports/{id}`、`
 
 ```text
 commute_school/
-  domain/        spec / facts / model / gate / render / store / engine
-  iface/         Typer CLI、FastAPI Web
-  templates/     index.html、card.html
+  domain/        spec / facts / model / gate / render / store / engine / tools / plan / agent / ai_settings
+  iface/         Typer CLI（10 主命令 + settings 4 子命令）、FastAPI Web（25 路由）
+  templates/     七页与详情页
+  static/        app.css、workbench.js、agent.js、settings.js
 examples/        合成输入
-scripts/         合成 HTTP 证据脚本
-docs/            商用标准、AI 能力边界、构建状态
-tests/           契约 + 事实 + 模型 + 门禁 + 流程
+scripts/         synthetic_evidence.py、agent_evidence.py
+docs/            PAGES、SELF_CHECK、AI 能力边界、商用标准
+tests/           契约 + 事实 + 模型 + 门禁 + 流程 + agent
 ```
 
 ## 开发边界
