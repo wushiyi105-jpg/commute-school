@@ -116,7 +116,7 @@ def model_env(
         "COMMUTE_SCHOOL_MODEL_BASE_URL": model_state.base_url,
         "COMMUTE_SCHOOL_MODEL_API_KEY": "synthetic-key",
         "COMMUTE_SCHOOL_MODEL_NAME": "synthetic-model",
-        "COMMUTE_SCHOOL_MODEL_TIMEOUT": "2",
+        "COMMUTE_SCHOOL_MODEL_TIMEOUT": "1",
     }
     for key, value in env.items():
         monkeypatch.setenv(key, value)

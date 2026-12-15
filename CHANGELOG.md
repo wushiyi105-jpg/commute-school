@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 - 2026-12-15
+
+- 修复 CI 超时夹具：将 `COMMUTE_SCHOOL_MODEL_TIMEOUT` 恢复为 1 秒，与 `test_timeout_becomes_model_timeout` 的 1.5 秒延迟匹配；仅测试夹具变更，业务逻辑不变。
+
 ## 0.4.1 - 2026-12-15
 
 - 修复 CODE-1159a91 退回：确认与编辑从原始 case 重建 facts、draft、20 项门禁与 Markdown，复算 report/final/plan 摘要；确认后禁止编辑。
