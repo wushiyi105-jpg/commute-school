@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "commute_school"
-version = "0.4.0"
+version = "0.4.1"
 description = "通勤学区：GIS 规则+模型解释"
 readme = "README.md"
 requires-python = ">=3.10"

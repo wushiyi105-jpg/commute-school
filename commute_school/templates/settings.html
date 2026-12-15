@@ -7,6 +7,7 @@
   <label>模型名</label><input id="model" value="{{ settings.model }}">
   <label>API Key（留空表示不修改）</label><input id="api_key" type="password" placeholder="{{ settings.key_masked }}">
   <button id="save">保存</button><button id="test">测试连接</button><button id="clear">清除 Key</button>
+  <p class="muted">逐字段解析：外部非空环境变量优先，其次 SQLite；清除只清 SQLite 应用 Key，不删除外部环境变量。</p>
   <pre id="out">来源：{{ settings.source }} · 已配置：{{ settings.has_key }}</pre>
 </div>
 <script src="/static/settings.js"></script>

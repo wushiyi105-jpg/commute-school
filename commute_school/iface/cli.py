@@ -142,6 +142,9 @@ def revise(
     except EditsRejected as exc:
         console.print(f"[red]补丁未通过门禁：{exc}[/red]")
         raise typer.Exit(4) from exc
+    except TamperError as exc:
+        console.print(f"[red]原稿校验失败：{exc}[/red]")
+        raise typer.Exit(5) from exc
     console.print(f"[green]已升版：{record['report_id']}（v{record['version']}）[/green]")
 
 
@@ -185,7 +188,10 @@ def doctor() -> None:
     sample = Path(__file__).resolve().parents[2] / "examples" / "commute-school-case.json"
     console.print(f"package=commute_school version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
-    console.print("model env: COMMUTE_SCHOOL_MODEL_BASE_URL / _API_KEY / _NAME / _TIMEOUT")
+    console.print(
+        "model env: LLM_BASE_URL / LLM_MODEL / LLM_API_KEY / LLM_TIMEOUT_SECONDS "
+        "(or legacy COMMUTE_SCHOOL_MODEL_*; SQLite fallback)"
+    )
     if not sample.exists():
         raise typer.Exit(1)
 

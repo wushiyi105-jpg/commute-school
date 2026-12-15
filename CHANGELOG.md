@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 - 2026-12-15
+
+- 修复 CODE-1159a91 退回：确认与编辑从原始 case 重建 facts、draft、20 项门禁与 Markdown，复算 report/final/plan 摘要；确认后禁止编辑。
+- Agent 计划严格校验完整 trace：唯一末步、失败工具错误重放、成功观察字节重放、最终稿绑定原稿、计划摘要与 HTTP 次数。
+- 业务调用统一逐字段 `effective_config`：外部非空 env 优先、SQLite 回退；clear 只清应用 Key，空 Key 不发 Bearer。
+- 新增 17 文件实际证据、manifest 原始字节复核、tamper 负例、双合法 base、Agent 失败恢复与 live BYOK 六项；保留合成 HTTP 自检。
+
+
 ## 0.4.0 - 2026-12-13
 
 - 阶段 C：7 个只读工具、tool-or-final 计划（最多 5 步、终稿前至少两个不同工具）、逐工具重放确认。

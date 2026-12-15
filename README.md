@@ -48,6 +48,8 @@ CLI 14 个入口：`intake / run / show / export / revise / confirm / history / 
 Web：`/`、`/workbench`、`/intake`、`/reports-page`、`/reports/{id}/page`、`/reports/{id}/sheet`、`/reports/{id}/edits`、`/reports/{id}/confirm`、`/agent`、`/agent/reports`、`/agent/{id}/confirm`、`/settings`、`/settings/api`、`/settings/test`、`/settings/key`、`/about`、`/sample`、`/reports`（POST/GET）、`/reports/{id}`、`/healthz`；共 24 个 `@app` 路由并挂载 `/static`（25 个入口）。  
 BYOK 设置：`python -m commute_school settings save --base-url ... --model ... --api-key ...`。
 
+模型配置逐字段实时解析：非空 `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` / `LLM_TIMEOUT_SECONDS` 优先，其次旧 `COMMUTE_SCHOOL_MODEL_*`，否则使用 SQLite 中保存的值；业务运行、探活和页面都走同一 `effective_config()`。`settings clear` 只清除 SQLite 中保存的应用 Key，不会删除外部显式环境变量，也不会写全局环境；空 Key 时不发送 `Authorization`。
+
 
 ## 输入样例
 
